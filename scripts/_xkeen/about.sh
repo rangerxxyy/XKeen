@@ -77,6 +77,7 @@ help_xkeen() {
     echo -e "	-diag		${italic}Выполнить диагностику XKeen${reset}"
     echo -e "	-exclude-stat	${italic}Счётчики правил и наборов исключений${reset}"
     echo -e "	-exclude-check	${italic}Проверить IP по IPSet-исключениям (dst [src])${reset}"
+    echo -e "	-exclude-watch	${italic}Активные потоки устройства (IP [секунды])${reset}"
     echo -e "	-channel	${italic}Переключить канал получения обновлений XKeen (Stable/Dev версия)${reset}"
     echo -e "	-xtest		${italic}Проверить конфигурацию Xray на ошибки${reset}"
     echo -e "	-mtest		${italic}Проверить конфигурацию Mihomo на ошибки${reset}"
