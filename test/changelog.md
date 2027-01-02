@@ -1,5 +1,19 @@
 ### Changelog
 
+#### XKeen 2.3 Beta (время сборки: 2027-01-02 16:38:20 MSK)
+
+Сборка из [`2003b06`](https://github.com/jameszeroX/XKeen/commit/2003b069c08b19aa0148d23718c1f6880d6a9e94).
+
+Скачать: [xkeen.tar.gz](https://github.com/jameszeroX/XKeen/raw/510599774e988e9d6c10acc018c9ff264353f348/test/xkeen.tar.gz)
+
+Изменения с прошлой сборки: [`bc2a66a...2003b06`](https://github.com/jameszeroX/XKeen/compare/bc2a66a3dfade6446f7af904b68278fd9970f466...2003b069c08b19aa0148d23718c1f6880d6a9e94).
+
+###### Коммиты
+
+- fix(killswitch): load ipsets before start lifts a held kill-switch ([`2003b06`](https://github.com/jameszeroX/XKeen/commit/2003b069c08b19aa0148d23718c1f6880d6a9e94)) — Dmitry Avdonkin
+
+---
+
 #### XKeen 2.3 Beta (время сборки: 2027-01-02 16:17:42 MSK)
 
 Сборка из [`762d581`](https://github.com/jameszeroX/XKeen/commit/762d581e0c5eff0ed53c3f071d89d538c225dc0f).
