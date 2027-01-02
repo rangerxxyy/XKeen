@@ -1,5 +1,19 @@
 ### Changelog
 
+#### XKeen 2.3 Beta (время сборки: 2027-01-02 16:56:29 MSK)
+
+Сборка из [`2d31cb4`](https://github.com/jameszeroX/XKeen/commit/2d31cb4a6d3acad0b55028466eb56b27f1b3d5b2).
+
+Скачать: [xkeen.tar.gz](https://github.com/jameszeroX/XKeen/raw/0c6570924c7c90373c66969734e0a25fa9eb5849/test/xkeen.tar.gz)
+
+Изменения с прошлой сборки: [`24587eb...2d31cb4`](https://github.com/jameszeroX/XKeen/compare/24587eb0e4892c08112ac9250d4b44a3c7193e2b...2d31cb4a6d3acad0b55028466eb56b27f1b3d5b2).
+
+###### Коммиты
+
+- Handle quotes and comments in config toggles ([`2d31cb4`](https://github.com/jameszeroX/XKeen/commit/2d31cb4a6d3acad0b55028466eb56b27f1b3d5b2)) — jameszeroX
+
+---
+
 #### XKeen 2.3 Beta (время сборки: 2027-01-02 16:55:03 MSK)
 
 Сборка из [`4f3c4a4`](https://github.com/jameszeroX/XKeen/commit/4f3c4a4180df1f51eafb53fb0cf6d6862692d3ca).
