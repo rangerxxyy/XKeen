@@ -19,7 +19,7 @@ toggle_param() {
         return 1
     fi
 
-    current_state=$(grep -m 1 -E "^$param=" "$initd_file" | cut -d'=' -f2 | tr -d '"[:space:]')
+    current_state=$(grep -m 1 -E "^$param=" "$initd_file" | cut -d'=' -f2 | sed 's/#.*//' | tr -d "\"'[:space:]")
 
     if [ "$force_state" = "on" ] || [ "$force_state" = "off" ]; then
         if [ "$current_state" = "$force_state" ]; then
@@ -96,7 +96,7 @@ toggle_param() {
     fi
 
     # Повторно читаем значение и убеждаемся, что запись действительно прошла
-    new_state=$(grep -m 1 -E "^$param=" "$initd_file" | cut -d'=' -f2 | tr -d '"[:space:]')
+    new_state=$(grep -m 1 -E "^$param=" "$initd_file" | cut -d'=' -f2 | sed 's/#.*//' | tr -d "\"'[:space:]")
     if [ "$new_state" != "$desired_state" ]; then
         echo
         echo -e "  ${red}Ошибка${reset}: параметр $param не изменился"
