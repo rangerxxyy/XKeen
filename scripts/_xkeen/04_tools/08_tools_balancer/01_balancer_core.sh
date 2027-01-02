@@ -213,8 +213,9 @@ sb_lock_acquire() {
     pid=$(cat "$d/pid" 2>/dev/null)
     [ -n "$pid" ] || { sleep 1; pid=$(cat "$d/pid" 2>/dev/null); }
     if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then return 1; fi
-    rm -rf "$d"
-    mkdir "$d" 2>/dev/null || return 1
+    rm -rf "$d" 2>/dev/null || return 2
+    # Не создался: каталог уже есть — замок перехватили, иначе писать некуда.
+    mkdir "$d" 2>/dev/null || { [ -d "$d" ] && return 1; return 2; }
     if ! echo $$ > "$d/pid" 2>/dev/null; then
         rm -rf "$d" 2>/dev/null
         return 2
@@ -236,7 +237,7 @@ sb_lock_acquire_wait() {
             echo "  Не удалось создать замок балансировки" >&2
             return 1
         fi
-        # Замер всех нод идёт долго: ждём его, но не бесконечно.
+        # Замер всех нод идёт долго: ждём его до 10 минут (600 x 1 с).
         [ "$_tries" -eq 0 ] && echo "  Идёт замер, ожидание завершения..." >&2
         _tries=$((_tries + 1))
         if [ "$_tries" -ge 600 ]; then
@@ -280,10 +281,12 @@ sb_current_target() {
 # гистерезиса. Настройки должны быть загружены (speed_balancer_settings).
 sb_tick() {
     local rc
-    if ! sb_lock_acquire; then
-        sb_log "замер уже выполняется — повторный тик пропущен"
-        return 1
-    fi
+    sb_lock_acquire
+    case $? in
+        0) ;;
+        2) sb_log "не удалось создать замок балансировки — тик пропущен"; return 1 ;;
+        *) sb_log "замер уже выполняется — повторный тик пропущен"; return 1 ;;
+    esac
     sb_tick_locked "$@"; rc=$?
     sb_lock_release
     return "$rc"

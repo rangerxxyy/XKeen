@@ -615,7 +615,12 @@ sb_syslog() {
 # последней (prev) ноды.
 sb_cycle() {
     local rc
-    sb_lock_acquire || { sb_syslog "sb $1: переключение уже выполняется, нажатие пропущено"; return 1; }
+    sb_lock_acquire
+    case $? in
+        0) ;;
+        2) sb_syslog "sb $1: не удалось создать замок балансировки"; return 1 ;;
+        *) sb_syslog "sb $1: переключение уже выполняется, нажатие пропущено"; return 1 ;;
+    esac
     sb_cycle_locked "$1"; rc=$?
     sb_lock_release
     return "$rc"
