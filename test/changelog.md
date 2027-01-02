@@ -1,5 +1,24 @@
 ### Changelog
 
+#### XKeen 2.3 Beta (время сборки: 2027-01-02 19:07:49 MSK)
+
+Сборка из [`535df7e`](https://github.com/jameszeroX/XKeen/commit/535df7e7ceebeeb22fa0087cadf2ea3faff67281).
+
+Скачать: [xkeen.tar.gz](https://github.com/jameszeroX/XKeen/raw/6b2872a46a8199f5b2032f7e09b487e161dda44c/test/xkeen.tar.gz)
+
+Изменения с прошлой сборки: [`cd4c768...535df7e`](https://github.com/jameszeroX/XKeen/compare/cd4c768074674ceec5cc112cc9ee90c665f458cb...535df7e7ceebeeb22fa0087cadf2ea3faff67281).
+
+###### Коммиты
+
+- feat(exclude): add -exclude-stat and -exclude-check CLI commands ([`3697773`](https://github.com/jameszeroX/XKeen/commit/36977733071d5c6c4ae9a3c7647a3006c6fee776)) — rangerxxyy
+- fix(cli): print the selected table in exclusion stats ([`a9195eb`](https://github.com/jameszeroX/XKeen/commit/a9195eb0eb84bdb4e100bfc5d20882de45a9a511)) — rangerxxyy
+- fix(exclude): report effective IPv4 and IPv6 routing decisions ([`199a841`](https://github.com/jameszeroX/XKeen/commit/199a841654d098f78b72a5e907563cff42cb0745)) — レンジャー
+- fix(exclude): correct IPv4 validator printf format ([`0d78673`](https://github.com/jameszeroX/XKeen/commit/0d7867323881e4999410b69ce7e63d089e20f4a6)) — レンジャー
+- fix(exclude): validate compressed IPv6 addresses ([`9ef27a2`](https://github.com/jameszeroX/XKeen/commit/9ef27a234458c50dfbb835842bf24b2b7eeb06b9)) — レンジャー
+- fix(cli): clarify exclusion diagnostics and expose commands ([`535df7e`](https://github.com/jameszeroX/XKeen/commit/535df7e7ceebeeb22fa0087cadf2ea3faff67281)) — レンジャー
+
+---
+
 #### XKeen 2.3 Beta (время сборки: 2027-01-02 18:35:38 MSK)
 
 Сборка из [`84dbd45`](https://github.com/jameszeroX/XKeen/commit/84dbd459151ee84655c2bc9eb33903d1edf895ca).
