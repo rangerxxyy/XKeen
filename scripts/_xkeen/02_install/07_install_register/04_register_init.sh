@@ -4144,14 +4144,23 @@ USER_POLICIES_EOF
         fi
     }
 
+    # Opt-in diagnostic trace (enable via _XKEEN_NF_TRACE=1 or touch /tmp/.xkeen/nf_trace).
+    # Logs only step names and exit codes; never modifies firewall logic or Kill-switch.
+    _nf_trace() {
+        if [ "${_XKEEN_NF_TRACE:-0}" = "1" ] || [ -f "$_xkeen_rundir/nf_trace" ]; then
+            log_router "warn" "nf-trace: $1"
+            printf 'nf-trace: %s\n' "$1" >&2
+        fi
+    }
+
     _nf_rc=0
     if command -v ipset >/dev/null 2>&1; then
         if [ "$iptables_supported" = "true" ]; then
-            _xkeen_sync_wan_exclude wan_exclude "$_xkeen_cur_wan" "$_xkeen_rundir/wan_ext4" inet || _nf_rc=1
+            if ! _xkeen_sync_wan_exclude wan_exclude "$_xkeen_cur_wan" "$_xkeen_rundir/wan_ext4" inet; then _nf_trace "wan_exclude4 rc=$?"; _nf_rc=1; fi
         fi
         if [ "$ip6tables_supported" = "true" ]; then
             _xkeen_cur_wan6=$(ip -o -6 route get 2a02:6b8::feed:0ff 2>/dev/null | sed -n 's/.*src \([^ ]*\).*/\1/p')
-            _xkeen_sync_wan_exclude wan_exclude6 "$_xkeen_cur_wan6" "$_xkeen_rundir/wan_ext6" inet6 || _nf_rc=1
+            if ! _xkeen_sync_wan_exclude wan_exclude6 "$_xkeen_cur_wan6" "$_xkeen_rundir/wan_ext6" inet6; then _nf_trace "wan_exclude6 rc=$?"; _nf_rc=1; fi
         fi
     fi
 
@@ -4186,22 +4195,24 @@ USER_POLICIES_EOF
     if [ -n "$_xkeen_cur_wan" ] && [ "$_xkeen_cur_wan" = "$_xkeen_prev_wan" ] && _xkeen_rules_intact; then
         # IP тот же, цепочки целы: deny-MAC обновляется и для schedule.d —
         # здесь curl под lock только мешает соседним событиям NDM.
-        if [ "$iptables_supported" = "true" ]; then _xkeen_refill_geo_if_empty geo_exclude "$ru_exclude_ipv4" inet || _nf_rc=1; fi
-        if [ "$ip6tables_supported" = "true" ]; then _xkeen_refill_geo_if_empty geo_exclude6 "$ru_exclude_ipv6" inet6 || _nf_rc=1; fi
+        if [ "$iptables_supported" = "true" ] && ! _xkeen_refill_geo_if_empty geo_exclude "$ru_exclude_ipv4" inet; then _nf_trace "fast_refill_geo4 rc=$?"; _nf_rc=1; fi
+        if [ "$ip6tables_supported" = "true" ] && ! _xkeen_refill_geo_if_empty geo_exclude6 "$ru_exclude_ipv6" inet6; then _nf_trace "fast_refill_geo6 rc=$?"; _nf_rc=1; fi
         _xkeen_save_wan_state
         _xkeen_release_nf_lock
         _xkeen_sync_deny_mac_ipset || log_router "warn" "Не удалось обновить $name_ipset_deny_mac; повтор при следующем событии NDM"
+        [ "$_nf_rc" -eq 0 ] || _nf_trace "exit fast_path rc=$_nf_rc"
         exit "$_nf_rc"
     fi
 
     if _xkeen_rules_intact; then
-        if [ "$iptables_supported" = "true" ]; then configure_route 4 || _nf_rc=1; fi
-        if [ "$ip6tables_supported" = "true" ]; then configure_route 6 || _nf_rc=1; fi
-        if [ "$iptables_supported" = "true" ]; then _xkeen_refill_geo_if_empty geo_exclude "$ru_exclude_ipv4" inet || _nf_rc=1; fi
-        if [ "$ip6tables_supported" = "true" ]; then _xkeen_refill_geo_if_empty geo_exclude6 "$ru_exclude_ipv6" inet6 || _nf_rc=1; fi
+        if [ "$iptables_supported" = "true" ] && ! configure_route 4; then _nf_trace "intact_route4 rc=$?"; _nf_rc=1; fi
+        if [ "$ip6tables_supported" = "true" ] && ! configure_route 6; then _nf_trace "intact_route6 rc=$?"; _nf_rc=1; fi
+        if [ "$iptables_supported" = "true" ] && ! _xkeen_refill_geo_if_empty geo_exclude "$ru_exclude_ipv4" inet; then _nf_trace "intact_refill_geo4 rc=$?"; _nf_rc=1; fi
+        if [ "$ip6tables_supported" = "true" ] && ! _xkeen_refill_geo_if_empty geo_exclude6 "$ru_exclude_ipv6" inet6; then _nf_trace "intact_refill_geo6 rc=$?"; _nf_rc=1; fi
         _xkeen_save_wan_state
         _xkeen_release_nf_lock
         _xkeen_sync_deny_mac_ipset || log_router "warn" "Не удалось обновить $name_ipset_deny_mac; повтор при следующем событии NDM"
+        [ "$_nf_rc" -eq 0 ] || _nf_trace "exit intact_path rc=$_nf_rc"
         exit "$_nf_rc"
     fi
 
@@ -4262,12 +4273,13 @@ USER_POLICIES_EOF
 
     if _xkeen_cache_ready; then
         _xkeen_ensure_ipsets
-        if [ "$iptables_supported" = "true" ]; then _xkeen_refill_geo_if_empty geo_exclude "$ru_exclude_ipv4" inet || _nf_rc=1; fi
-        if [ "$ip6tables_supported" = "true" ]; then _xkeen_refill_geo_if_empty geo_exclude6 "$ru_exclude_ipv6" inet6 || _nf_rc=1; fi
+        if [ "$iptables_supported" = "true" ] && ! _xkeen_refill_geo_if_empty geo_exclude "$ru_exclude_ipv4" inet; then _nf_trace "cache_refill_geo4 rc=$?"; _nf_rc=1; fi
+        if [ "$ip6tables_supported" = "true" ] && ! _xkeen_refill_geo_if_empty geo_exclude6 "$ru_exclude_ipv6" inet6; then _nf_trace "cache_refill_geo6 rc=$?"; _nf_rc=1; fi
         _xkeen_cache_load
-        if [ "$iptables_supported" = "true" ]; then configure_route 4 || _nf_rc=1; fi
-        if [ "$ip6tables_supported" = "true" ]; then configure_route 6 || _nf_rc=1; fi
+        if [ "$iptables_supported" = "true" ] && ! configure_route 4; then _nf_trace "cache_route4 rc=$?"; _nf_rc=1; fi
+        if [ "$ip6tables_supported" = "true" ] && ! configure_route 6; then _nf_trace "cache_route6 rc=$?"; _nf_rc=1; fi
         if ! _xkeen_apply; then
+            _nf_trace "cache_apply rc=1"
             rm -f "$_xkeen_wan_state"
             _xkeen_release_nf_lock
             _xkeen_flush_udp_conntrack
@@ -4278,6 +4290,7 @@ USER_POLICIES_EOF
         _xkeen_release_nf_lock
         _xkeen_flush_udp_conntrack
         _xkeen_sync_deny_mac_ipset || log_router "warn" "Не удалось обновить $name_ipset_deny_mac; повтор при следующем событии NDM"
+        [ "$_nf_rc" -eq 0 ] || _nf_trace "exit cache_path rc=$_nf_rc"
         exit "$_nf_rc"
     fi
 
@@ -4298,12 +4311,12 @@ USER_POLICIES_EOF
             exclude_list="$val_exclude_ip6_static"
             local_exclude_list="$val_exclude_ip6_local"
             proxy_ip="$ipv6_proxy"
-            configure_route 6 || _nf_rc=1
+            if ! configure_route 6; then _nf_trace "full_route6 rc=$?"; _nf_rc=1; fi
         else
             exclude_list="$val_exclude_ip4"
             local_exclude_list=""
             proxy_ip="$ipv4_proxy"
-            configure_route 4 || _nf_rc=1
+            if ! configure_route 4; then _nf_trace "full_route4 rc=$?"; _nf_rc=1; fi
         fi
         for table in "$table_tproxy" "$table_redirect"; do
             case "$table/$mode_proxy" in
@@ -4334,6 +4347,7 @@ USER_POLICIES_EOF
     # Атомарно применяем все аккумулированные правила одним
     # iptables-restore --noflush per (family, table).
     if ! _xkeen_apply; then
+        _nf_trace "full_apply rc=1"
         rm -f "$_xkeen_wan_state"
         _xkeen_release_nf_lock
         _xkeen_flush_udp_conntrack
@@ -4351,6 +4365,7 @@ USER_POLICIES_EOF
     _xkeen_release_nf_lock
     _xkeen_flush_udp_conntrack
     _xkeen_sync_deny_mac_ipset || log_router "warn" "Не удалось обновить $name_ipset_deny_mac; повтор при следующем событии NDM"
+    [ "$_nf_rc" -eq 0 ] || _nf_trace "exit full_path rc=$_nf_rc"
     exit "$_nf_rc"
 else
     # mkdir-lock с PID: обычный touch-файл залипал навсегда после OOM
