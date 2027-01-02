@@ -507,16 +507,16 @@ while [ $# -gt 0 ]; do
                 auto_window_gap "true"
                 # Настраиваем автоматические обновления
                 choice_update_cron
-                update_cron_geofile_task || exit 1
+                update_cron_geofile_task || { echo -e "  ${yellow}Внимание${reset}: задача cron не обновлена"; xkeen_rc=1; }
                 [ "$choice_geofile_cron_select" = "true" ] && smart_clear
                 choice_cron_time
-                install_cron || exit 1
+                install_cron || { echo -e "  ${yellow}Внимание${reset}: задача cron не обновлена"; xkeen_rc=1; }
                 sleep 2
             fi
 
             # Создаем init для cron
             "$initd_dir/S05crond" stop >/dev/null 2>&1
-            register_cron_initd || exit 1
+            register_cron_initd || { echo -e "  ${yellow}Внимание${reset}: не удалось создать S05crond"; xkeen_rc=1; }
             "$initd_dir/S05crond" start >/dev/null 2>&1
 
             smart_clear
@@ -573,7 +573,7 @@ while [ $# -gt 0 ]; do
                 sleep 2
 
                 smart_clear
-                choice_autostart_xkeen
+                choice_autostart_xkeen || xkeen_rc=1
             fi
 
             if [ "$xray_installed" != "installed" ] && [ "$mihomo_installed" = "installed" ]; then
@@ -766,7 +766,7 @@ while [ $# -gt 0 ]; do
             fixed_register_packages
 
             smart_clear
-            choice_autostart_xkeen
+            choice_autostart_xkeen || xkeen_rc=1
             add_chmod_init
 
             _io_restart_failed=false
@@ -927,15 +927,15 @@ while [ $# -gt 0 ]; do
             . "$xkeen_dir/import.sh"
             init_directories
             xkeen_set_info
-            new_features
-            register_cron_initd
+            new_features || xkeen_rc=1
+            register_cron_initd || { echo -e "  ${yellow}Внимание${reset}: не удалось создать S05crond"; xkeen_rc=1; }
             migrate_ports_from_initd
             register_xkeen_initd || exit 1
             create_xkeen_cfg
             chmod 700 "$xkeen_cfg" 2>/dev/null
             chmod 600 "$xkeen_config" 2>/dev/null
             choice_cancel_cron_select=true
-            update_cron_geofile_task || exit 1
+            update_cron_geofile_task || { echo -e "  ${yellow}Внимание${reset}: задача cron не обновлена"; xkeen_rc=1; }
             smart_clear
             echo
 
@@ -1585,13 +1585,13 @@ while [ $# -gt 0 ]; do
             . "$xkeen_dir/import.sh"
             init_directories
             xkeen_set_info
-            new_features
-            register_cron_initd
+            new_features || xkeen_rc=1
+            register_cron_initd || { echo -e "  ${yellow}Внимание${reset}: не удалось создать S05crond"; xkeen_rc=1; }
             migrate_ports_from_initd
             register_xkeen_initd || exit 1
             create_xkeen_cfg
             choice_cancel_cron_select=true
-            update_cron_geofile_task || exit 1
+            update_cron_geofile_task || { echo -e "  ${yellow}Внимание${reset}: задача cron не обновлена"; xkeen_rc=1; }
             smart_clear
             echo
 

@@ -3,14 +3,6 @@ register_cron_initd() {
     # Проверка наличия пакета cron
     opkg list-installed 2>/dev/null | grep -q "^cron " && return
 
-    # Определение переменных
-    required_script_version="0.8"
-
-    # Получение текущей версии скрипта
-    if [ -e "${initd_cron}" ]; then
-        script_version=$(grep 'version=' "${initd_cron}" | grep -o '[0-9.]\+')
-    fi
-
     # Содержимое скрипта
     script_content='#!/bin/sh
 
@@ -97,14 +89,13 @@ esac
 
 exit $?'
     
-    # Создание или замена файла, если версия скрипта не соответствует требуемой версии 
-    if [ "${script_version}" != "${required_script_version}" ]; then
-        tmp_initd_cron="${initd_cron}.tmp.$$"
-        if ! echo -e "$script_content" > "$tmp_initd_cron" ||
-           ! chmod +x "$tmp_initd_cron" || ! mv -f "$tmp_initd_cron" "$initd_cron"; then
-            rm -f "$tmp_initd_cron"
-            return 1
-        fi
+    # Перезаписываем всегда: так восстанавливается испорченный файл
+    # или файл без права на запуск.
+    tmp_initd_cron="${initd_cron}.tmp.$$"
+    if ! echo -e "$script_content" > "$tmp_initd_cron" ||
+       ! chmod +x "$tmp_initd_cron" || ! mv -f "$tmp_initd_cron" "$initd_cron"; then
+        rm -f "$tmp_initd_cron"
+        return 1
     fi
 }
 
@@ -116,10 +107,8 @@ exit $?'
 update_cron_geofile_task() {
     if [ -f "$cron_dir/$cron_file" ]; then
         tmp_file="$cron_dir/${cron_file}.tmp.$$"
-        if ! awk -v exe="$install_dir/xkeen" '
-            $1 !~ /^#/ && $6 == exe && $7 ~ /^-(ugi|ugs|ux|uk)$/ && (NF == 7 || $8 ~ /^[>&#|]/) { next }
-            { print }
-        ' "$cron_dir/$cron_file" > "$tmp_file"; then
+        if ! awk -v re="$install_dir/xkeen[[:space:]]+-(ugi|ugs|ux|uk)([[:space:]]*$|[[:space:]]+[>&#|])" \
+            '/^[[:space:]]*#/ || $0 !~ re' "$cron_dir/$cron_file" > "$tmp_file"; then
             rm -f "$tmp_file"
             return 1
         fi

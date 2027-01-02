@@ -33,7 +33,9 @@ delete_geoipset() {
 
 delete_geoipset_key() {
     local set_name names rc=0
+    # Без ipset очищать в ядре нечего, но файлы удалить всё равно нужно.
     for set_name in geo_exclude geo_exclude6; do
+        command -v ipset >/dev/null 2>&1 || break
         if ! ipset flush "$set_name" 2>/dev/null; then
             # Отсутствующий набор уже очищен.
             if names=$(ipset list -n 2>/dev/null) &&

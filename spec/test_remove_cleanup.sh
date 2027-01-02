@@ -65,3 +65,26 @@ echo 'OK   package failure skips cleanup and success removes both balancer jobs'
     [ "$(cat "$work/root")" = '# saved /opt/sbin/xkeen -ugi' ]
     echo 'OK   cron errors propagate and legacy cleanup keeps comments'
 )
+
+(
+    # shellcheck disable=SC1091
+    . "$root/scripts/_xkeen/03_delete/02_delete_geoipset.sh"
+    ru_exclude_ipv4="$work/v4"
+    ru_exclude_ipv6="$work/v6"
+    touch "$work/v4" "$work/v6"
+    command() { return 1; }
+    delete_geoipset_key
+    [ ! -e "$work/v4" ] && [ ! -e "$work/v6" ]
+    echo 'OK   GeoIPSET files are removed without ipset'
+)
+
+(
+    # shellcheck disable=SC1091
+    . "$root/scripts/_xkeen/02_install/07_install_register/03_register_cron.sh"
+    initd_cron="$work/S05crond.broken"
+    echo '# version="0.8"' >"$initd_cron"
+    opkg() { :; }
+    register_cron_initd
+    [ -x "$initd_cron" ] && grep -q '^cron_status()' "$initd_cron"
+    echo 'OK   broken S05crond with current version is restored'
+)
