@@ -1,5 +1,21 @@
 ### Changelog
 
+#### XKeen 2.3 Beta (время сборки: 2027-01-02 16:55:03 MSK)
+
+Сборка из [`4f3c4a4`](https://github.com/jameszeroX/XKeen/commit/4f3c4a4180df1f51eafb53fb0cf6d6862692d3ca).
+
+Скачать: [xkeen.tar.gz](https://github.com/jameszeroX/XKeen/raw/24587eb0e4892c08112ac9250d4b44a3c7193e2b/test/xkeen.tar.gz)
+
+Изменения с прошлой сборки: [`5105997...4f3c4a4`](https://github.com/jameszeroX/XKeen/compare/510599774e988e9d6c10acc018c9ff264353f348...4f3c4a4180df1f51eafb53fb0cf6d6862692d3ca).
+
+###### Коммиты
+
+- fix(downloaders,register): keep release cache on retry, escape backslashes, drop dead code ([`c3c83dc`](https://github.com/jameszeroX/XKeen/commit/c3c83dc79375f615958c2f4ef2305a275459aec9)) — rangerxxyy
+- fix(register): add extra safety checks in register_xkeen_init ([`d52157e`](https://github.com/jameszeroX/XKeen/commit/d52157e444aff24303fa70eebc27304cf0fbd6e4)) — rangerxxyy
+- fix(register): report register_xkeen_initd failures and check exit code at callers ([`4f3c4a4`](https://github.com/jameszeroX/XKeen/commit/4f3c4a4180df1f51eafb53fb0cf6d6862692d3ca)) — rangerxxyy
+
+---
+
 #### XKeen 2.3 Beta (время сборки: 2027-01-02 16:38:20 MSK)
 
 Сборка из [`2003b06`](https://github.com/jameszeroX/XKeen/commit/2003b069c08b19aa0148d23718c1f6880d6a9e94).
