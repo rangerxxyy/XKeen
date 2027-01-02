@@ -185,7 +185,8 @@ logs_delete_register_yq_info_console() {
 # Остальные проверки
 logs_delete_cron_geofile_info_console() {
     if [ -f "$cron_dir/$cron_file" ]; then
-        ! grep -q "$install_dir/xkeen -ug" "$cron_dir/$cron_file"
+        # Закомментированные строки задачей не считаются
+        ! grep -v '^[[:space:]]*#' "$cron_dir/$cron_file" | grep -q "$install_dir/xkeen -ug"
         print_log_status $? "Задача автоматического обновления GeoFile удалена из cron" "Задача автоматического обновления GeoFile не удалена из cron"
     fi
 }

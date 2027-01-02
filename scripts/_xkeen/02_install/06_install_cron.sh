@@ -1,5 +1,7 @@
 # Функция для установки задач Cron
 install_cron() {
+    # Настройка пропущена — crontab не трогаем и lock не берём.
+    [ -n "$choice_geofile_cron_time" ] || return 0
     (
     mkdir -p "$cron_dir" || exit 1
     _xkeen_cron_lock || exit 1
@@ -16,7 +18,7 @@ install_cron() {
         cron_file_path="$cron_dir/$cron_file"
         cron_tmp="${cron_file_path}.tmp.$$"
         if [ -f "$cron_file_path" ]; then
-            awk -v exe="$install_dir/xkeen" 'NF < 7 || $6 != exe || $7 != "-ug"' "$cron_file_path" > "$cron_tmp" || {
+            awk -v exe="$install_dir/xkeen" '$1 ~ /^#/ || NF < 7 || $6 != exe || $7 != "-ug"' "$cron_file_path" > "$cron_tmp" || {
                 rm -f "$cron_tmp"
                 return 1
             }

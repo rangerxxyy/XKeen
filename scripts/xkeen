@@ -914,7 +914,7 @@ while [ $# -gt 0 ]; do
             . "$xkeen_dir/import.sh"
             init_directories
             xkeen_set_info
-            new_features
+            new_features || xkeen_rc=1
             register_cron_initd
             migrate_ports_from_initd
             register_xkeen_initd || exit 1
@@ -1271,12 +1271,12 @@ while [ $# -gt 0 ]; do
             echo -e "  Удаление задачи автообновления баз ${yellow}GeoFile/GeoIPSET${reset}"
             if delete_cron_geofile; then
                 logs_delete_cron_geofile_info_console
+                echo -e "  Удаление задачи автообновления баз GeoFile/GeoIPSET ${green}выполнено${reset}"
             else
                 echo -e "  ${red}Ошибка${reset}: задача cron не обновлена"; xkeen_rc=1
             fi
             echo
             delete_tmp
-            echo -e "  Удаление задачи автообновления баз GeoFile/GeoIPSET ${green}выполнено${reset}"
         ;;
 
 
@@ -1405,12 +1405,12 @@ while [ $# -gt 0 ]; do
             echo -e "  Удаление задачи автообновления баз ${yellow}GeoFile${reset}"
             if delete_cron_geofile; then
                 logs_delete_cron_geofile_info_console
+                echo -e "  Удаление задачи автообновления баз GeoFile ${green}выполнено${reset}"
             else
                 echo -e "  ${red}Ошибка${reset}: задача cron не обновлена"; xkeen_rc=1
             fi
 
             echo
-            echo -e "  Удаление задачи автообновления баз GeoFile ${green}выполнено${reset}"
             sleep 2
 
             # Удаление GeoSite's
@@ -1557,7 +1557,7 @@ while [ $# -gt 0 ]; do
             . "$xkeen_dir/import.sh"
             init_directories
             xkeen_set_info
-            new_features
+            new_features || xkeen_rc=1
             register_cron_initd
             migrate_ports_from_initd
             register_xkeen_initd || exit 1

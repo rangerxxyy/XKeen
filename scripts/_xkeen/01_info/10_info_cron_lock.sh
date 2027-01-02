@@ -14,19 +14,21 @@ _xkeen_cron_lock() {
             printf '%s\n' "$_cl_self" > "$_cl_dir/pid" || return 1
             return 0
         fi
-        _cl_owner=$(cat "$_cl_dir/pid" 2>/dev/null)
-        if [ -z "$_cl_owner" ] || ! kill -0 "$_cl_owner" 2>/dev/null; then
-            # Снимает только один процесс; PID перечитываем под guard'ом,
-            # чтобы не удалить lock, уже занятый новым владельцем.
-            if mkdir "$_cl_dir.reap" 2>/dev/null; then
-                # Пауза для владельца, который ещё не успел записать PID
-                [ -n "$_cl_owner" ] || sleep 1
-                _cl_owner=$(cat "$_cl_dir/pid" 2>/dev/null)
-                if [ -z "$_cl_owner" ] || ! kill -0 "$_cl_owner" 2>/dev/null; then
+        # Проверяет и снимает чужой lock только один процесс — под guard'ом.
+        if mkdir "$_cl_dir.reap" 2>/dev/null; then
+            _cl_owner=$(cat "$_cl_dir/pid" 2>/dev/null)
+            if [ -n "$_cl_owner" ]; then
+                # PID перечитывается ПОСЛЕ kill -0: владелец мог сам снять lock
+                if ! kill -0 "$_cl_owner" 2>/dev/null &&
+                   [ "$(cat "$_cl_dir/pid" 2>/dev/null)" = "$_cl_owner" ]; then
                     rm -rf "$_cl_dir"
                 fi
-                rmdir "$_cl_dir.reap"
+            elif [ -n "$(find "$_cl_dir" -prune -mmin +1 2>/dev/null)" ]; then
+                rm -rf "$_cl_dir"
             fi
+            rmdir "$_cl_dir.reap"
+        elif [ -n "$(find "$_cl_dir.reap" -prune -mmin +1 2>/dev/null)" ]; then
+            rmdir "$_cl_dir.reap" 2>/dev/null
         fi
         _cl_try=$((_cl_try + 1))
         sleep 1
