@@ -1,5 +1,19 @@
 ### Changelog
 
+#### XKeen 2.3 Beta (время сборки: 2027-01-02 16:17:42 MSK)
+
+Сборка из [`762d581`](https://github.com/jameszeroX/XKeen/commit/762d581e0c5eff0ed53c3f071d89d538c225dc0f).
+
+Скачать: [xkeen.tar.gz](https://github.com/jameszeroX/XKeen/raw/bc2a66a3dfade6446f7af904b68278fd9970f466/test/xkeen.tar.gz)
+
+Изменения с прошлой сборки: [`30b3139...762d581`](https://github.com/jameszeroX/XKeen/compare/30b313976e3a4285c9dfed6b393b056654da408b...762d581e0c5eff0ed53c3f071d89d538c225dc0f).
+
+###### Коммиты
+
+- fix(netfilter): harden ipset loading and deny-mac synchronization ([`762d581`](https://github.com/jameszeroX/XKeen/commit/762d581e0c5eff0ed53c3f071d89d538c225dc0f)) — レンジャー
+
+---
+
 #### XKeen 2.3 Beta (время сборки: 2027-01-02 15:49:10 MSK)
 
 Сборка из [`6dc7115`](https://github.com/jameszeroX/XKeen/commit/6dc71151bb0c2a86f85033957e9b47661481e9dd).
