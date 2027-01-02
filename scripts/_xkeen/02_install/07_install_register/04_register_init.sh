@@ -5282,15 +5282,22 @@ _apply_startup_hook() {
     return 1
 }
 
-_activate_proxy_rules() {
-    _activate_rc=0
+# Загрузка GeoIPSET и пользовательских списков перед применением правил.
+_load_exclude_ipsets() {
+    local failed=0
     if [ "$iptables_supported" = "true" ] && [ -f "$ru_exclude_ipv4" ]; then
-        _load_geo_cached geo_exclude "$ru_exclude_ipv4" inet || _activate_rc=1
+        _load_geo_cached geo_exclude "$ru_exclude_ipv4" inet || failed=1
     fi
     if [ "$ip6tables_supported" = "true" ] && [ -f "$ru_exclude_ipv6" ]; then
-        _load_geo_cached geo_exclude6 "$ru_exclude_ipv6" inet6 || _activate_rc=1
+        _load_geo_cached geo_exclude6 "$ru_exclude_ipv6" inet6 || failed=1
     fi
-    load_user_ipset || _activate_rc=1
+    load_user_ipset || failed=1
+    return "$failed"
+}
+
+_activate_proxy_rules() {
+    _activate_rc=0
+    _load_exclude_ipsets || _activate_rc=1
     if [ "$_activate_rc" -ne 0 ] && [ "${keep_killswitch:-off}" = "on" ]; then
         if [ -n "${_deny_pid:-}" ]; then
             wait "$_deny_pid" 2>/dev/null || :
@@ -5684,6 +5691,18 @@ proxy_start() {
                 return 1
             fi
             : > "$xkeen_rundir/ready"
+            # Kill-switch удержан прошлым restart (например, не загрузились
+            # списки ipset): хук его снимет, поэтому наборы загружаются до него.
+            if [ "$mode_proxy" != "Other" ] && [ -f "$xkeen_rundir/ks.hold" ] && ! _load_exclude_ipsets; then
+                log_warning_terminal "Загрузка наборов ipset ${red}не завершена${reset}; Kill-switch удерживается до исправления списков и повторного ${yellow}start${reset}"
+                _release_coldstart_guard
+                _run_user_hook on_failure firewall
+                if [ "$_ps_mutex_rc" -eq 0 ]; then
+                    _release_proxy_mutex
+                    trap - INT TERM HUP EXIT
+                fi
+                return 1
+            fi
             # ready не удаляется: следующее событие NDM повторит применение
             if [ "$mode_proxy" != "Other" ] && ! _apply_startup_hook; then
                 log_warning_terminal "Не удалось применить netfilter-хук"

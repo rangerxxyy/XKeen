@@ -74,5 +74,55 @@ keep_killswitch=off
 restart_sequence restart on
 check 'existing hold survives an empty hook' "$keep_killswitch" on
 
+# start при живом ядре и удержанном Kill-switch: списки ipset загружаются до хука,
+# который снимает блокировку.
+init_src="$root/scripts/_xkeen/02_install/07_install_register/04_register_init.sh"
+eval "$(awk '/^_load_exclude_ipsets\(\) \{/,/^}/' "$init_src")"
+eval "start_running() {
+$(awk '
+    /^proxy_start\(\) \{/ { in_start=1 }
+    in_start && /^        if proxy_status; then$/ { in_branch=1 }
+    in_branch && /^        else$/ { print "        fi"; exit }
+    in_branch { print }
+' "$init_src")
+}"
+# shellcheck disable=SC2034
+iptables_supported=true
+# shellcheck disable=SC2034
+ip6tables_supported=false
+# shellcheck disable=SC2034
+ru_exclude_ipv4="$work/no_geo"
+# shellcheck disable=SC2034
+ru_exclude_ipv6="$work/no_geo6"
+# shellcheck disable=SC2034
+start_manual=off
+# shellcheck disable=SC2034
+_ps_mutex_rc=2
+# shellcheck disable=SC2034
+core_title=mihomo
+load_result=0
+load_user_ipset() { calls="$calls load"; return "$load_result"; }
+configure_firewall() { return 0; }
+_apply_startup_hook() { calls="$calls hook"; rm -f "$xkeen_rundir/ks.hold"; }
+_release_coldstart_guard() { :; }
+_run_user_hook() { :; }
+log_warning_terminal() { :; }
+
+calls=''
+touch "$xkeen_rundir/ks.hold"
+load_result=1
+start_running >/dev/null
+check 'start keeps a held kill-switch while ipsets fail to load' "$?/$calls" '1/ load'
+check 'start leaves the hold marker while ipsets fail to load' "$([ -f "$xkeen_rundir/ks.hold" ] && echo held)" held
+
+calls=''
+load_result=0
+start_running >/dev/null
+check 'start loads ipsets before lifting a held kill-switch' "$?/$calls" '0/ load hook'
+
+calls=''
+start_running >/dev/null
+check 'start without a hold does not reload ipsets' "$?/$calls" '0/ hook'
+
 printf '\n=== passed: %s, failed: %s ===\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
