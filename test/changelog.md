@@ -1,5 +1,19 @@
 ### Changelog
 
+#### XKeen 2.3 Beta (время сборки: 2027-01-02 18:35:38 MSK)
+
+Сборка из [`84dbd45`](https://github.com/jameszeroX/XKeen/commit/84dbd459151ee84655c2bc9eb33903d1edf895ca).
+
+Скачать: [xkeen.tar.gz](https://github.com/jameszeroX/XKeen/raw/cd4c768074674ceec5cc112cc9ee90c665f458cb/test/xkeen.tar.gz)
+
+Изменения с прошлой сборки: [`0c65709...84dbd45`](https://github.com/jameszeroX/XKeen/compare/0c6570924c7c90373c66969734e0a25fa9eb5849...84dbd459151ee84655c2bc9eb33903d1edf895ca).
+
+###### Коммиты
+
+- fix(init): scope gomemlimit to mihomo, reject octal values, guard fd_monitor kill ([`84dbd45`](https://github.com/jameszeroX/XKeen/commit/84dbd459151ee84655c2bc9eb33903d1edf895ca)) — rangerxxyy
+
+---
+
 #### XKeen 2.3 Beta (время сборки: 2027-01-02 16:56:29 MSK)
 
 Сборка из [`2d31cb4`](https://github.com/jameszeroX/XKeen/commit/2d31cb4a6d3acad0b55028466eb56b27f1b3d5b2).
